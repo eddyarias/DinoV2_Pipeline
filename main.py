@@ -6,8 +6,7 @@ from train_clasificator.model_builder import build_model, load_checkpoint_into_m
 from train_clasificator.trainer import train, evaluate, plot_history, confusion_matrices
 
 from train_clasificator.config import (
-    BATCH_SIZE, OUTPUT_DIR, BASE_MODEL, 
-    SIAMESE, PRELOAD_CHECKPOINT, DEVICE,
+    BATCH_SIZE, SIAMESE, PRELOAD_CHECKPOINT, DEVICE,
     USE_LIST_FILES
 )
 

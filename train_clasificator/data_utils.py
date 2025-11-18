@@ -114,6 +114,8 @@ def load_dataset_from_list_files() -> Tuple[Tuple[np.ndarray, np.ndarray], Tuple
     def _read_split(path_file: str) -> Tuple[List[str], List[int]]:
         img_paths: List[str] = []
         lbls: List[int] = []
+        # Aplicar límite MAX_IMAGES_PER_CLASS también cuando se usan archivos de lista
+        per_class_counts: Dict[int, int] = {}
         with open(path_file, "r", encoding="utf-8") as fh:
             for line in fh:
                 line = line.strip()
@@ -136,6 +138,10 @@ def load_dataset_from_list_files() -> Tuple[Tuple[np.ndarray, np.ndarray], Tuple
                             continue
                     else:
                         continue
+                # Verificar límite por clase
+                current = per_class_counts.get(label_int, 0)
+                if current >= int(MAX_IMAGES_PER_CLASS):
+                    continue
                 # resolver ruta relativa
                 if not os.path.isabs(img_path):
                     img_path_full = os.path.join(DATASET_DIR, img_path)
@@ -143,6 +149,7 @@ def load_dataset_from_list_files() -> Tuple[Tuple[np.ndarray, np.ndarray], Tuple
                     img_path_full = img_path
                 img_paths.append(img_path_full)
                 lbls.append(label_int)
+                per_class_counts[label_int] = current + 1
         return img_paths, lbls
 
     train_paths, train_labels = _read_split(train_fp)
