@@ -14,11 +14,11 @@ USE_LIST_FILES = True
 DATASET_DIR = "balanced" # Directorio raiz que contiene subcarpetas por clase
 
 #Explorar archivos de lista
-LIST_FILES_DIR = "lists/balanced/"  # Directorio que contiene train.txt, validation.txt, test.txt
+LIST_FILES_DIR = "lists/local/balanced/"  # Directorio que contiene train.txt, validation.txt, test.txt
 
 IMG_SIZE = (448, 448)  # tamaño de imagen para red (ancho, alto)
 NUM_CLASSES = 5
-BATCH_SIZE = 6
+BATCH_SIZE = 16
 SEED = 202508
 DEVICE = "cuda"  # opciones: 'auto', 'cpu', 'cuda'
 PRELOAD_CHECKPOINT = "outputs_2/best_model.pth"  # ruta a checkpoint para continuar entrenamiento, o None
@@ -91,7 +91,7 @@ AUTO_BATCH_CAP = None
 FORCE_PREALLOCATE = False
 
 # Gradients accumulation para simular batches mayores sin OOM
-USE_GRADIENT_ACCUMULATION = True
+USE_GRADIENT_ACCUMULATION = False
 GRADIENT_ACCUMULATION_STEPS = 2  # efectivo: BATCH_SIZE * steps = 128
 
 # ----------------
