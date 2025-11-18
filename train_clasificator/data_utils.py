@@ -12,7 +12,7 @@ from train_clasificator.transforms import get_train_test_transforms
 from train_clasificator.config import (
     DATASET_DIR, IMG_SIZE, TEST_SIZE, VAL_SIZE_IN_TEMP, SEED, MAX_IMAGES_PER_CLASS, UPSAMPLE_TRAIN,
     BASE_MODEL, VERBOSE_LOAD, SIAMESE, SIAMESE_LOSS,
-    LIST_FILES_DIR
+    LIST_FILES_DIR, TEST_LIST_SIZE, VAL_LIST_SIZE
 )
 
 def load_dataset() -> Tuple[List[str], np.ndarray, Dict[int, int], Dict[int, int]]:
@@ -152,9 +152,31 @@ def load_dataset_from_list_files() -> Tuple[Tuple[np.ndarray, np.ndarray], Tuple
                 per_class_counts[label_int] = current + 1
         return img_paths, lbls
 
+
     train_paths, train_labels = _read_split(train_fp)
     val_paths, val_labels = _read_split(val_fp)
     test_paths, test_labels = _read_split(test_fp)
+
+    # Si se usa MAX_IMAGES_PER_CLASS, limitar test y val a proporciones del tamaño de train por clase
+    if MAX_IMAGES_PER_CLASS is not None and len(train_paths) > 0:
+        import collections
+        # Contar imágenes por clase en train
+        train_count_per_class = collections.Counter(train_labels)
+        # Limitar val y test por clase
+        def limit_split(paths, labels, split_prop):
+            per_class = collections.defaultdict(list)
+            for p, l in zip(paths, labels):
+                per_class[l].append(p)
+            new_paths, new_labels = [], []
+            for l, plist in per_class.items():
+                n = int(round(train_count_per_class[l] * split_prop))
+                if n < 1:
+                    n = 1 if len(plist) > 0 else 0
+                new_paths.extend(plist[:n])
+                new_labels.extend([l]*min(n, len(plist)))
+            return new_paths, new_labels
+        val_paths, val_labels = limit_split(val_paths, val_labels, VAL_LIST_SIZE)
+        test_paths, test_labels = limit_split(test_paths, test_labels, TEST_LIST_SIZE)
 
     if not train_paths:
         raise RuntimeError("train.txt está vacío o inválido")

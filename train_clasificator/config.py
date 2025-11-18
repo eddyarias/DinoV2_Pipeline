@@ -28,9 +28,15 @@ PRELOAD_CHECKPOINT = "outputs_2/best_model.pth"  # ruta a checkpoint para contin
 # ----------------
 # None = usar todas las imágenes disponibles por clase
 MAX_IMAGES_PER_CLASS = 30000
+
+# Proporciones para split train/val/test (si no se usan archivos de lista)
 TEST_SIZE = 0.1  # proporción total para val+test (primera partición)
 VAL_SIZE_IN_TEMP = 0.10  # proporción de 'temp' que será validación (resto será test)
 UPSAMPLE_TRAIN = True  # Activa oversampling/SMOTE (simple replicación fallback)
+
+# Proporciones para listas: test y val serán 15% del tamaño de train
+TEST_LIST_SIZE = 0.15
+VAL_LIST_SIZE = 0.15
 
 # ----------------
 # Model / backbone
